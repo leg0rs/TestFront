@@ -1,9 +1,9 @@
 import {
   Panel,
   PanelHeader,
-  PanelHeaderBack,
+  RadioGroup,
   FormItem,
-  Input,
+  Radio,
   Select,
   Button,
   FormLayoutGroup,
@@ -43,9 +43,6 @@ export const UserForm = ({ id }) => {
     endDatePast: '',
   });
 
-  const [showTransport, setShowTransport] = useState(false);
-  const [showTimeZone, setShowTimeZone] = useState(false);
-
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
 
@@ -61,6 +58,7 @@ export const UserForm = ({ id }) => {
   const handleChipsInputChange = (value) => {
     setFormData((prev) => ({ ...prev, childrenAges: value }));
   };
+
 
 
   const validate = () => {
@@ -206,7 +204,7 @@ export const UserForm = ({ id }) => {
           </FormItem>
         </FormLayoutGroup>
 
-        <FormLayoutGroup mode="vertical" segmented>
+        <FormLayoutGroup mode="horizontal" segmented>
           <FormItem top="Куда едем">
             <Select
               name="destinationType"
@@ -219,13 +217,61 @@ export const UserForm = ({ id }) => {
             />
           </FormItem>
 
-          <FormItem>
-            <Input
-              name="countryCity"
-              value={formData.countryCity}
-              onChange={handleInputChange}
-              placeholder="Например: Италия, Рим"
-            />
+          <FormItem top={formData.destinationType === 'country' ? 'Город или регион' : 'Страна назначения'}>
+            {formData.destinationType === 'country' ? (
+              <Select
+                name="timeZone"
+                value={formData.timeZone}
+                onChange={handleInputChange}
+                placeholder="Начните вводить город"
+                searchable
+                options={[
+                  { value: '', label: 'Не указано' },
+                  { value: 'UTC+2', label: 'Калининград, Балтийск, Советск, Черняховск' },
+                  { value: 'UTC+3', label: 'Москва, Санкт-Петербург, Нижний Новгород, Казань, Воронеж, Сочи' },
+                  { value: 'UTC+4', label: 'Самара, Саратов, Ульяновск, Тольятти, Пенза, Оренбург' },
+                  { value: 'UTC+5', label: 'Екатеринбург, Челябинск, Тюмень, Курган, Магнитогорск' },
+                  { value: 'UTC+6', label: 'Омск, Новосибирск, Томск, Барнаул, Кемерово' },
+                  { value: 'UTC+7', label: 'Красноярск, Новокузнецк, Абакан, Горно-Алтайск' },
+                  { value: 'UTC+8', label: 'Иркутск, Улан-Удэ, Ангарск, Братск' },
+                  { value: 'UTC+9', label: 'Якутск, Хабаровск, Благовещенск, Чита' },
+                  { value: 'UTC+10', label: 'Владивосток, Находка, Уссурийск, Артём' },
+                  { value: 'UTC+11', label: 'Магадан, Южно-Сахалинск, Южно-Курильск' },
+                  { value: 'UTC+12', label: 'Петропавловск-Камчатский, Анадырь, Эгвекинот' },
+                ]}
+              />
+            ) : (
+              <Select
+                name="timeZone"
+                value={formData.timeZone}
+                onChange={handleInputChange}
+                placeholder="Начните вводить страну"
+                searchable
+                options={[
+                  { value: '', label: 'Не выбрано' },
+                  { value: 'UTC+1', label: 'Португалия, Испания, Франция, Германия, Италия, Польша, Чехия, Тунис, Марокко' },
+                  { value: 'UTC+2', label: 'Греция, Финляндия, Болгария, Египет, ЮАР, Украина, Румыния' },
+                  { value: 'UTC+3', label: 'Турция, Армения, Грузия, Абхазия, Саудовская Аравия, Катар' },
+                  { value: 'UTC+4', label: 'ОАЭ, Оман, Азербайджан, Сейшелы' },
+                  { value: 'UTC+5', label: 'Казахстан, Узбекистан, Пакистан, Мальдивы' },
+                  { value: 'UTC+5.5', label: 'Индия, Шри-Ланка' },
+                  { value: 'UTC+7', label: 'Таиланд, Вьетнам, Камбоджа, Индонезия (запад)' },
+                  { value: 'UTC+8', label: 'Китай, Сингапур, Малайзия, Филиппины, Бруней' },
+                  { value: 'UTC+9', label: 'Япония, Южная Корея, Монголия, Индонезия (центр)' },
+                  { value: 'UTC+10', label: 'Австралия (Брисбен), Папуа – Новая Гвинея' },
+                  { value: 'UTC+11', label: 'Австралия (Сидней), Новая Каледония, Вануату' },
+                  { value: 'UTC+12', label: 'Новая Зеландия, Фиджи' },
+                  { value: 'UTC-3', label: 'Аргентина, Бразилия (восток), Уругвай, Чили' },
+                  { value: 'UTC-4', label: 'Доминикана, Венесуэла, Боливия, Кюрасао' },
+                  { value: 'UTC-5', label: 'США (восток), Канада (восток), Куба, Колумбия, Перу, Эквадор' },
+                  { value: 'UTC-6', label: 'США (центр), Канада (центр), Мексика, Гватемала, Гондурас' },
+                  { value: 'UTC-7', label: 'США (горы), Канада (Альберта), Мексика (Чиуауа)' },
+                  { value: 'UTC-8', label: 'США (запад), Канада (Брит. Колумбия)' },
+                  { value: 'UTC-9', label: 'США (Аляска)' },
+                  { value: 'UTC-10', label: 'США (Гавайи), Таити' },
+                ]}
+              />
+            )}
           </FormItem>
         </FormLayoutGroup>
 
@@ -254,63 +300,85 @@ export const UserForm = ({ id }) => {
           </FormItem>
         )}
 
-        {!showTransport ? (
-          <CellButton onClick={() => setShowTransport(true)}>Указать вид транспорта</CellButton>
-        ) : (
-          <FormLayoutGroup
+        <FormItem top="Вид транспорта">
+          <RadioGroup
             mode="horizontal"
-            segmented
-            removable
-            onRemove={() => setShowTransport(false)}
+            value={formData.transport}
+            onChange={handleInputChange}
           >
-            <FormItem top="Вид транспорта (по желанию)">
-              <Select
-                name="transport"
-                value={formData.transport}
-                onChange={handleInputChange}
-                options={[
-                  { value: '', label: 'Не указано' },
-                  { value: 'plane', label: 'Самолет' },
-                  { value: 'train', label: 'Поезд' },
-                  { value: 'car', label: 'Автомобиль' },
-                ]}
-              />
-            </FormItem>
-          </FormLayoutGroup>
-        )}
-
-        {!showTimeZone ? (
-          <CellButton onClick={() => setShowTimeZone(true)}>Указать часовой пояс</CellButton>
-        ) : (
-          <FormLayoutGroup
-            mode="horizontal"
-            segmented
-            removable
-            onRemove={() => setShowTimeZone(false)}
+            <Radio name="transport" value="plane">Самолет</Radio>
+            <Radio name="transport" value="train">Поезд</Radio>
+            <Radio name="transport" value="car">Автомобиль</Radio>
+          </RadioGroup>
+          <CellButton
+            style={{ marginTop: '12px' }}
+            onClick={() => {
+              setFormData((prev) => ({ ...prev, transport: '' }));
+            }}
           >
-            <FormItem top="Часовой пояс места назначения (по желанию)">
-              <Select
-                name="timeZone"
-                value={formData.timeZone}
-                onChange={handleInputChange}
-                placeholder="Выберите часовой пояс"
-                options={[
-                  { value: '', label: 'Не указано' },
-                  { value: 'UTC', label: 'UTC' },
-                  { value: 'UTC+1', label: 'UTC+1 (Берлин, Париж)' },
-                  { value: 'UTC+2', label: 'UTC+2 (Киев, Хельсинки)' },
-                  { value: 'UTC+3', label: 'UTC+3 (Москва, Стамбул)' },
-                  { value: 'UTC+4', label: 'UTC+4 (Дубай, Баку)' },
-                  { value: 'UTC+5', label: 'UTC+5 (Ташкент, Екатеринбург)' },
-                  { value: 'UTC+8', label: 'UTC+8 (Пекин, Сингапур)' },
-                  { value: 'UTC+9', label: 'UTC+9 (Токио, Сеул)' },
-                  { value: 'UTC-5', label: 'UTC-5 (Нью-Йорк, Богота)' },
-                  { value: 'UTC-8', label: 'UTC-8 (Лос-Анджелес, Ванкувер)' }
-                ]}
-              />
-            </FormItem>
-          </FormLayoutGroup>
-        )}
+            Убрать транспорт
+          </CellButton>
+        </FormItem>
+        {/* {!showTransport ? (
+  <CellButton onClick={() => setShowTransport(true)}>Указать вид транспорта</CellButton>
+) : (
+  <FormLayoutGroup
+    mode="horizontal"
+    segmented
+    removable
+    onRemove={() => setShowTransport(false)}
+  >
+    <FormItem top="Вид транспорта (по желанию)">
+      <Select
+        name="transport"
+        value={formData.transport}
+        onChange={handleInputChange}
+        options={[
+          { value: '', label: 'Не указано' },
+          { value: 'plane', label: 'Самолет' },
+          { value: 'train', label: 'Поезд' },
+          { value: 'car', label: 'Автомобиль' },
+        ]}
+      />
+    </FormItem>
+  </FormLayoutGroup>
+)} */}
+        {/* {!showTimeZone ? (
+  <CellButton onClick={() => setShowTimeZone(true)}>
+    Указать часовой пояс
+  </CellButton>
+) : (
+  <FormLayoutGroup
+    mode="horizontal"
+    segmented
+    removable
+    onRemove={() => setShowTimeZone(false)}
+  >
+    <FormItem top="Часовой пояс (поиск по городам)">
+      <Select
+        name="timeZone"
+        value={formData.timeZone}
+        onChange={handleInputChange}
+        placeholder="Начните вводить город"
+        searchable
+        options={[
+          { value: '', label: 'Не указано' },
+          { value: 'UTC+2', label: 'Калининград, Балтийск, Советск, Черняховск' },
+          { value: 'UTC+3', label: 'Москва, Санкт-Петербург, Нижний Новгород, Казань, Воронеж, Сочи' },
+          { value: 'UTC+4', label: 'Самара, Саратов, Ульяновск, Тольятти, Пенза, Оренбург' },
+          { value: 'UTC+5', label: 'Екатеринбург, Челябинск, Тюмень, Курган, Магнитогорск' },
+          { value: 'UTC+6', label: 'Омск, Новосибирск, Томск, Барнаул, Кемерово' },
+          { value: 'UTC+7', label: 'Красноярск, Новокузнецк, Абакан, Горно-Алтайск' },
+          { value: 'UTC+8', label: 'Иркутск, Улан-Удэ, Ангарск, Братск' },
+          { value: 'UTC+9', label: 'Якутск, Хабаровск, Благовещенск, Чита' },
+          { value: 'UTC+10', label: 'Владивосток, Находка, Уссурийск, Артём' },
+          { value: 'UTC+11', label: 'Магадан, Южно-Сахалинск, Южно-Курильск' },
+          { value: 'UTC+12', label: 'Петропавловск-Камчатский, Анадырь, Эгвекинот' },
+        ]}
+      />
+    </FormItem>
+  </FormLayoutGroup>
+)} */}
 
         <FormItem>
           <Button
