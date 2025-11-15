@@ -122,49 +122,57 @@ export const UserForm = ({ id }) => {
   };
 
   const handleSubmit = async () => {
-    if (!validate()) return;
-    
-    setSubmitting(true);
-    setSubmitError('');
-    
-    const payload = {
-      ...formData,
-      startDate: formData.startDate ? formData.startDate.toISOString().split('T')[0] : null,
-      endDate: formData.endDate ? formData.endDate.toISOString().split('T')[0] : null,
-      timeZone: formData.timeZone || null,
-    };
+  if (!validate()) return;
 
-    try {
-      const response = await axios.post("https://team-13-71a05cwm.hack.prodcontest.ru/api/form", payload, {
+  setSubmitting(true);
+  setSubmitError('');
+
+  // Преобразуем возрасты детей в числа, фильтруем некорректные значения
+  const childrenAgesNumbers = formData.childrenAges
+    .map((ageStr) => {
+      const num = Number(ageStr.trim());
+      return isNaN(num) ? null : num;
+    })
+    .filter((age) => age !== null && age >= 0 && age <= 150); // разумные границы возраста
+
+  const payload = {
+    ...formData,
+    childrenAges: childrenAgesNumbers, // теперь это массив чисел
+    startDate: formData.startDate ? formData.startDate.toISOString().split('T')[0] : null,
+    endDate: formData.endDate ? formData.endDate.toISOString().split('T')[0] : null,
+    timeZone: formData.timeZone || null,
+  };
+
+  try {
+    const response = await axios.post(
+      "https://team-13-71a05cwm.hack.prodcontest.ru/api/form",
+      payload,
+      {
         headers: {
           'Content-Type': 'application/json',
-        }
-      });
-      console.log(response.data);
-      routeNavigator.back();
-    } catch (e) {
-      console.error(e);
-      if (e.response) {
-        // Сервер вернул ошибку
-        setSubmitError(`Ошибка сервера: ${e.response.status} - ${e.response.data.message || 'Неизвестная ошибка'}`);
-      } else if (e.request) {
-        // Ошибка сети
-        setSubmitError('Ошибка сети: не удается подключиться к серверу');
-      } else {
-        // Ошибка при создании запроса
-        setSubmitError('Произошла ошибка при отправке запроса');
+        },
       }
-    } finally {
-      setSubmitting(false);
+    );
+    console.log(response.data);
+    routeNavigator.back();
+  } catch (e) {
+    console.error(e);
+    if (e.response) {
+      setSubmitError(
+        `Ошибка сервера: ${e.response.status} - ${e.response.data.message || 'Неизвестная ошибка'}`
+      );
+    } else if (e.request) {
+      setSubmitError('Ошибка сети: не удается подключиться к серверу');
+    } else {
+      setSubmitError('Произошла ошибка при отправке запроса');
     }
-  };
+  } finally {
+    setSubmitting(false);
+  }
+};
 
   return (
     <Panel id={id}>
-      <PanelHeader before={<PanelHeaderBack onClick={() => routeNavigator.back()} />}>
-        Анкета поездки
-      </PanelHeader>
-      
       <Group>
         {submitError && (
           <FormStatus mode="error" header="Ошибка">

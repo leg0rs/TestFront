@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, SplitLayout, SplitCol, ScreenSpinner, Tabs, TabsItem, Group, Epic, Separator } from '@vkontakte/vkui';
+import { View, SplitLayout, SplitCol, ScreenSpinner, Tabs, TabsItem, Group, Epic, Separator, FixedLayout, Spacing } from '@vkontakte/vkui';
 import { Icon28HomeOutline, Icon28UserCircleOutline, Icon28BookOutline } from '@vkontakte/icons';
 import { useActiveVkuiLocation, useRouteNavigator } from '@vkontakte/vk-mini-apps-router';
 
@@ -30,38 +30,39 @@ export const App = () => {
   return (
     <SplitLayout>
       <SplitCol>
-        <Epic 
+        <FixedLayout vertical='top'>
+          <Group mode="plain" style={{ display: 'flex', justifyContent: 'center', paddingTop: '10px' }}>
+            <Tabs layoutFillMode="shrinked" mode='secondary'>
+              <TabsItem
+                selected={activeView === DEFAULT_VIEW.HOME}
+                onClick={() => handleTabClick(DEFAULT_VIEW.HOME)}
+                before={<Icon28HomeOutline />}
+              >
+                Главная
+              </TabsItem>
+              <TabsItem
+                selected={activeView === DEFAULT_VIEW.DICT}
+                onClick={() => handleTabClick(DEFAULT_VIEW.DICT)}
+                before={<Icon28BookOutline />}
+              >
+                Памятка
+              </TabsItem>
+              <TabsItem
+                selected={activeView === DEFAULT_VIEW.PROFILE}
+                onClick={() => handleTabClick(DEFAULT_VIEW.PROFILE)}
+                before={<Icon28UserCircleOutline />}
+              >
+                Профиль
+              </TabsItem>
+            </Tabs>
+            
+          </Group>
+        </FixedLayout>
+        <Separator />
+        <Spacing size='4xl'/>
+        <Epic
           activeStory={activeView}
-          tabbar={
-            <>
-              <Group mode="plain" style={{ display: 'flex', justifyContent: 'center' }}>
-                <Tabs layoutFillMode="shrinked" mode='secondary'>
-                  <TabsItem
-                    selected={activeView === DEFAULT_VIEW.HOME}
-                    onClick={() => handleTabClick(DEFAULT_VIEW.HOME)}
-                    before={<Icon28HomeOutline />}
-                  >
-                    Главная
-                  </TabsItem>
-                  <TabsItem
-                    selected={activeView === DEFAULT_VIEW.DICT}
-                    onClick={() => handleTabClick(DEFAULT_VIEW.DICT)}
-                    before={<Icon28BookOutline />}
-                  >
-                    Памятка
-                  </TabsItem>
-                  <TabsItem
-                    selected={activeView === DEFAULT_VIEW.PROFILE}
-                    onClick={() => handleTabClick(DEFAULT_VIEW.PROFILE)}
-                    before={<Icon28UserCircleOutline />}
-                  >
-                    Профиль
-                  </TabsItem>
-                </Tabs>
-              </Group>
-              <Separator />
-            </>
-          }
+          tabbar={null}
         >
           <View id={DEFAULT_VIEW.HOME} activePanel={activePanel}>
             <Home id={DEFAULT_VIEW_PANELS.HOME} />
