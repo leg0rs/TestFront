@@ -8,23 +8,24 @@ import {
   Button,
   Banner,
   Spinner,
-} from '@vkontakte/vkui';
-import { useEffect, useState } from 'react';
-import { useRouteNavigator } from '@vkontakte/vk-mini-apps-router';
-import bridge from '@vkontakte/vk-bridge';
-import PropTypes from 'prop-types';
+} from "@vkontakte/vkui";
+import { useEffect, useState } from "react";
+import { useRouteNavigator } from "@vkontakte/vk-mini-apps-router";
+import bridge from "@vkontakte/vk-bridge";
+import PropTypes from "prop-types";
 
 export const Profile = ({ id }) => {
   const routeNavigator = useRouteNavigator();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  
 
   if (loading) {
     return (
       <Panel id={id}>
-        <PanelHeader before={<PanelHeaderBack onClick={() => routeNavigator.back()} />}>
+        <PanelHeader
+          before={<PanelHeaderBack onClick={() => routeNavigator.back()} />}
+        >
           Профиль
         </PanelHeader>
         {/* <Group>
@@ -37,7 +38,9 @@ export const Profile = ({ id }) => {
   if (error) {
     return (
       <Panel id={id}>
-        <PanelHeader before={<PanelHeaderBack onClick={() => routeNavigator.back()} />}>
+        <PanelHeader
+          before={<PanelHeaderBack onClick={() => routeNavigator.back()} />}
+        >
           Профиль
         </PanelHeader>
         <Group>
@@ -51,23 +54,17 @@ export const Profile = ({ id }) => {
 
   return (
     <Panel id={id}>
-      <PanelHeader before={<PanelHeaderBack onClick={() => routeNavigator.back()} />}>
+      <PanelHeader
+        before={<PanelHeaderBack onClick={() => routeNavigator.back()} />}
+      >
         Профиль
       </PanelHeader>
       <Group>
-        <Cell
-          subtitle={`ID: ${user.id}`}
-          style={{ marginBottom: 24 }}
-        >
+        <Cell subtitle={`ID: ${user.id}`} style={{ marginBottom: 24 }}>
           {user.first_name} {user.last_name}
         </Cell>
 
-        <Button
-          size="l"
-          mode="outline"
-          stretched
-          onClick={noop}
-        >
+        <Button size="l" mode="outline" stretched onClick={noop}>
           Выйти
         </Button>
       </Group>

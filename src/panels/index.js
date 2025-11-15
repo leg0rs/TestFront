@@ -1,4 +1,4 @@
-export { Home } from './Home.jsx';
+export { Home } from './Home.js';
 export { UserForm } from './UserForm';
 export { Profile } from './Profile';
 export { Oauth } from './Oauth';
