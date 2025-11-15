@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  # 1. Сервис ФРОНТЕНДА
+  frontend:
+    # Укажи, как собирать твой фронт (или какой образ использовать)
+    build: .
+    # (Или image: ... , если он уже собран)
+    #
+    # !!! ВАЖНО: УБИРАЕМ 'ports:' отсюда.
+    # Фронтенд больше не должен "смотреть" наружу.
+    # За него это делает Nginx.
+    #
+    container_name: my-frontend-app
+
+  # 2. Сервис NGINX
+  nginx:
+    image: nginx:latest
+    container_name: my-nginx-proxy
+    ports:
+      # Nginx "смотрит" в интернет
+      - "80:80"   # для HTTP
+      - "443:443" # для HTTPS
+    volumes:
+      # 2a. Подключаем наш конфиг Nginx
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      
+      # 2b. Подключаем твои SSL-сертификаты с сервера
+      # (Путь, который ты показывал на скриншоте)
+      - /home/student/Prod-13-project/sll:/etc/ssl:ro
+    
+    # 2c. Nginx должен знать о бекенде (на host.docker.internal)
+    extra_hosts:
+      # Эта строка добавляет 'host.docker.internal' в DNS контейнера
+      - "host.docker.internal:host-gateway"
+      
+    # 2d. Запускаем Nginx только после запуска фронтенда
+    depends_on:
+      - frontend

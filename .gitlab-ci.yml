@@ -1,0 +1,49 @@
+include:
+  - project: pipelines/pipelines
+    ref: master
+    file:
+      - "/jobs/build.yaml"
+      - "/jobs/docker.yaml"
+      - "/jobs/rules.yaml"
+
+.global-variables:
+  variables:
+    SSH_USER: "$ENV_SSH_USER"
+    SSH_HOST: "$ENV_SSH_HOST"
+    SSH_PRIVATE_KEY_BASE64: "$ENV_PRIVATE_KEY_BASE64"
+
+# Мы заменяем 'build' и 'deploy' одним новым этапом 'deploy',
+# который скопирует файлы и запустит docker compose (который сам всё и соберет)
+stages:
+  - deploy
+
+# Старый 'build:' нам больше не нужен.
+
+deploy:
+  stage: deploy
+  image: alpine:latest # Используем alpine, чтобы установить rsync
+  extends:
+    # Убираем .docker_run, он нам больше не нужен
+    - .global-variables
+    - .rules-merge-or-master
+  before_script:
+    # Добавляем rsync для копирования файлов
+    - 'apk add --no-cache openssh-client rsync'
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY_BASE64" | base64 -d | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config
+  script:
+    # 1. Указываем ДИРЕКТОРИЮ для фронтенда на сервере
+    # (Лучше сделать отдельную, чтобы не смешивать с бекендом)
+    - REMOTE_DIR="/home/student/Prod-13-project-frontend" 
+    - ssh $SSH_USER@$SSH_HOST "mkdir -p $REMOTE_DIR"
+    
+    # 2. Копируем ВСЕ файлы фронтенда
+    # (включая Dockerfile, nginx.conf, docker-compose.yml и исходники)
+    - rsync -avz --exclude='.git/' . $SSH_USER@$SSH_HOST:$REMOTE_DIR/
+    
+    # 3. Запускаем docker compose (с пробелом)
+    # Он соберет 'frontend', скачает 'nginx' и запустит оба
+    - ssh $SSH_USER@$SSH_HOST "cd $REMOTE_DIR && docker compose pull && docker compose up -d --build --remove-orphans"
