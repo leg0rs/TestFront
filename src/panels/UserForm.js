@@ -129,11 +129,12 @@ export const UserForm = ({ id }) => {
 
   // Преобразуем возрасты детей в числа, фильтруем некорректные значения
   const childrenAgesNumbers = formData.childrenAges
-    .map((ageStr) => {
-      const num = Number(ageStr.trim());
-      return isNaN(num) ? null : num;
+    .map((age) => {
+      const ageStr = String(age).trim();
+      const num = Number(ageStr);
+      return ageStr === '' || isNaN(num) ? null : num;
     })
-    .filter((age) => age !== null && age >= 0 && age <= 150); // разумные границы возраста
+    .filter((age) => age !== null && age >= 0 && age <= 150);
 
   const payload = {
     ...formData,
