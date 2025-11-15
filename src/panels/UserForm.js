@@ -45,7 +45,7 @@ export const UserForm = ({ id }) => {
 
   const [showTransport, setShowTransport] = useState(false);
   const [showTimeZone, setShowTimeZone] = useState(false);
-  
+
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
 
@@ -122,55 +122,55 @@ export const UserForm = ({ id }) => {
   };
 
   const handleSubmit = async () => {
-  if (!validate()) return;
+    if (!validate()) return;
 
-  setSubmitting(true);
-  setSubmitError('');
+    setSubmitting(true);
+    setSubmitError('');
 
-  // Преобразуем возрасты детей в числа, фильтруем некорректные значения
-  const childrenAgesNumbers = formData.childrenAges
-    .map((age) => {
-      const ageStr = String(age).trim();
-      const num = Number(ageStr);
-      return ageStr === '' || isNaN(num) ? null : num;
-    })
-    .filter((age) => age !== null && age >= 0 && age <= 150);
+    // Преобразуем возрасты детей в числа, фильтруем некорректные значения
+    const childrenAgesNumbers = formData.childrenAges
+      .map((age) => {
+        const ageStr = String(age).trim();
+        const num = Number(ageStr);
+        return ageStr === '' || isNaN(num) ? null : num;
+      })
+      .filter((age) => age !== null && age >= 0 && age <= 150);
 
-  const payload = {
-    ...formData,
-    childrenAges: childrenAgesNumbers, // теперь это массив чисел
-    startDate: formData.startDate ? formData.startDate.toISOString().split('T')[0] : null,
-    endDate: formData.endDate ? formData.endDate.toISOString().split('T')[0] : null,
-    timeZone: formData.timeZone || null,
-  };
+    const payload = {
+      ...formData,
+      childrenAges: childrenAgesNumbers, // теперь это массив чисел
+      startDate: formData.startDate ? formData.startDate.toISOString().split('T')[0] : null,
+      endDate: formData.endDate ? formData.endDate.toISOString().split('T')[0] : null,
+      timeZone: formData.timeZone || null,
+    };
 
-  try {
-    const response = await axios.post(
-      "https://team-13-71a05cwm.hack.prodcontest.ru/api/form",
-      payload,
-      {
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      }
-    );
-    console.log(response.data);
-    routeNavigator.back();
-  } catch (e) {
-    console.error(e);
-    if (e.response) {
-      setSubmitError(
-        `Ошибка сервера: ${e.response.status} - ${e.response.data.message || 'Неизвестная ошибка'}`
+    try {
+      const response = await axios.post(
+        "https://team-13-71a05cwm.hack.prodcontest.ru/api/form",
+        payload,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        }
       );
-    } else if (e.request) {
-      setSubmitError('Ошибка сети: не удается подключиться к серверу');
-    } else {
-      setSubmitError('Произошла ошибка при отправке запроса');
+      console.log(response.data);
+      routeNavigator.back();
+    } catch (e) {
+      console.error(e);
+      if (e.response) {
+        setSubmitError(
+          `Ошибка сервера: ${e.response.status} - ${e.response.data.message || 'Неизвестная ошибка'}`
+        );
+      } else if (e.request) {
+        setSubmitError('Ошибка сети: не удается подключиться к серверу');
+      } else {
+        setSubmitError('Произошла ошибка при отправке запроса');
+      }
+    } finally {
+      setSubmitting(false);
     }
-  } finally {
-    setSubmitting(false);
-  }
-};
+  };
 
   return (
     <Panel id={id}>
@@ -180,12 +180,12 @@ export const UserForm = ({ id }) => {
             {submitError}
           </FormStatus>
         )}
-        
+
         <FormLayoutGroup mode="horizontal">
           <FormItem
-            top="Дата начала поездки"
+            top="Дата начала поездки *"
             status={errors.startDate || errors.startDatePast ? 'error' : 'default'}
-            bottom={errors.startDate || errors.startDatePast || ''}
+            bottom={errors.startDate || errors.startDatePast || '* Обязательное поле'}
           >
             <DateInput
               value={formData.startDate}
@@ -195,8 +195,8 @@ export const UserForm = ({ id }) => {
           </FormItem>
           <FormItem
             top="Дата конца поездки"
-            status={errors.endDate || errors.endDatePast || errors.dateRange ? 'error' : 'default'}
-            bottom={errors.endDate || errors.endDatePast || errors.dateRange || ''}
+            status={errors.endDatePast || errors.dateRange ? 'error' : 'default'}
+            bottom={errors.endDatePast || errors.dateRange || ''}
           >
             <DateInput
               value={formData.endDate}
@@ -313,9 +313,9 @@ export const UserForm = ({ id }) => {
         )}
 
         <FormItem>
-          <Button 
-            size="l" 
-            stretched 
+          <Button
+            size="l"
+            stretched
             onClick={handleSubmit}
             loading={submitting}
           >
