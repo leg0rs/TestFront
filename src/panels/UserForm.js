@@ -11,11 +11,13 @@ import {
   DateInput,
   CellButton,
   useTodayDate,
-  ChipsInput
+  ChipsInput,
+  FormStatus,
 } from '@vkontakte/vkui';
 import { useRouteNavigator } from '@vkontakte/vk-mini-apps-router';
 import PropTypes from 'prop-types';
 import { useState } from 'react';
+import axios from 'axios';
 
 
 export const UserForm = ({ id }) => {
@@ -43,6 +45,9 @@ export const UserForm = ({ id }) => {
 
   const [showTransport, setShowTransport] = useState(false);
   const [showTimeZone, setShowTimeZone] = useState(false);
+  
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   const handleDateChange = (name, value) => {
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -57,9 +62,6 @@ export const UserForm = ({ id }) => {
     setFormData((prev) => ({ ...prev, childrenAges: value }));
   };
 
-  const handleSelectChange = (name, value) => {
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
 
   const validate = () => {
     const newErrors = {
@@ -119,8 +121,12 @@ export const UserForm = ({ id }) => {
     return isValid;
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!validate()) return;
+    
+    setSubmitting(true);
+    setSubmitError('');
+    
     const payload = {
       ...formData,
       startDate: formData.startDate ? formData.startDate.toISOString().split('T')[0] : null,
@@ -128,8 +134,29 @@ export const UserForm = ({ id }) => {
       timeZone: formData.timeZone || null,
     };
 
-    console.log(payload);
-    routeNavigator.back();
+    try {
+      const response = await axios.post("https://team-13-71a05cwm.hack.prodcontest.ru/api/form", payload, {
+        headers: {
+          'Content-Type': 'application/json',
+        }
+      });
+      console.log(response.data);
+      routeNavigator.back();
+    } catch (e) {
+      console.error(e);
+      if (e.response) {
+        // Сервер вернул ошибку
+        setSubmitError(`Ошибка сервера: ${e.response.status} - ${e.response.data.message || 'Неизвестная ошибка'}`);
+      } else if (e.request) {
+        // Ошибка сети
+        setSubmitError('Ошибка сети: не удается подключиться к серверу');
+      } else {
+        // Ошибка при создании запроса
+        setSubmitError('Произошла ошибка при отправке запроса');
+      }
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -137,7 +164,14 @@ export const UserForm = ({ id }) => {
       <PanelHeader before={<PanelHeaderBack onClick={() => routeNavigator.back()} />}>
         Анкета поездки
       </PanelHeader>
+      
       <Group>
+        {submitError && (
+          <FormStatus mode="error" header="Ошибка">
+            {submitError}
+          </FormStatus>
+        )}
+        
         <FormLayoutGroup mode="horizontal">
           <FormItem
             top="Дата начала поездки"
@@ -270,7 +304,12 @@ export const UserForm = ({ id }) => {
         )}
 
         <FormItem>
-          <Button size="l" stretched onClick={handleSubmit}>
+          <Button 
+            size="l" 
+            stretched 
+            onClick={handleSubmit}
+            loading={submitting}
+          >
             Сохранить
           </Button>
         </FormItem>

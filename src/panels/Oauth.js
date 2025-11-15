@@ -1,23 +1,27 @@
-import { Panel, PanelHeader, PanelHeaderBack, Placeholder } from '@vkontakte/vkui';
+import {
+  Panel,
+  PanelHeader,
+  PanelHeaderBack,
+  Placeholder
+} from '@vkontakte/vkui';
 import { useRouteNavigator } from '@vkontakte/vk-mini-apps-router';
 import PropTypes from 'prop-types';
-import PersikImage from '../assets/persik.png';
 
-export const Persik = ({ id }) => {
+
+export const Oauth = ({ id }) => {
   const routeNavigator = useRouteNavigator();
+
 
   return (
     <Panel id={id}>
       <PanelHeader before={<PanelHeaderBack onClick={() => routeNavigator.back()} />}>
-        Persik
+        Вход
       </PanelHeader>
-      <Placeholder>
-        <img width={230} src={PersikImage} alt="Persik The Cat" />
-      </Placeholder>
+      <Placeholder stretched>Контент экрана</Placeholder>
     </Panel>
   );
 };
 
-Persik.propTypes = {
+Oauth.propTypes = {
   id: PropTypes.string.isRequired,
 };
